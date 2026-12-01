@@ -1,1 +1,21 @@
-<button [class]="cssClass()" (click)="next.emit()">{{text()}}</button>
+<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)"
+    [title]="explanations().length > 0 ? 'Right-click for explanation' : ''">{{text()}}</button>
+
+@if (showExplanation()) {
+<div class="explanation" [class.align-right]="col() > 4" role="dialog" aria-label="Explanation"
+    [style.translate]="offset().x + 'px ' + offset().y + 'px'">
+    <div class="explanation-header" (pointerdown)="onDragStart($event)" (pointermove)="onDragMove($event)"
+        (pointerup)="onDragEnd()" (pointercancel)="onDragEnd()">
+        <span>Cell {{'ABCDEFGHI'[col()]}}{{row() + 1}}</span>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closeExplanation()"></button>
+    </div>
+    <ul>
+        @for (explanation of explanations(); track $index) {
+        <li>
+            <button type="button" class="explanation-item" [class.selected]="$index === selected()"
+                [attr.aria-pressed]="$index === selected()" (click)="selected.set($index)">{{explanation.text}}</button>
+        </li>
+        }
+    </ul>
+</div>
+}

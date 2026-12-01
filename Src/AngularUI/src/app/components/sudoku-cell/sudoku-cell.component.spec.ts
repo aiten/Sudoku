@@ -76,6 +76,81 @@ describe('SudokuCellComponent', () => {
     expect(component.cssClass()).toBe('mycell isOnlyOne');
   });
 
+  const rightClick = (target: Element) => {
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    fixture.detectChanges();
+    return event;
+  };
+
+  const element = () => fixture.nativeElement as HTMLElement;
+  const popup = () => element().querySelector('.explanation');
+
+  const showExplainedField = () => {
+    fixture.componentRef.setInput('field',
+      { ...emptyField([1, 3]), notPossibleExplanation: ['2: only in row (B3)'] });
+    fixture.detectChanges();
+  };
+
+  it('should show the explanation on right click', () => {
+    showExplainedField();
+    expect(element().classList).toContain('has-explanation');
+    expect(popup()).toBeNull();
+
+    const event = rightClick(element().querySelector('button')!);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(popup()!.textContent).toContain('Cell E5');
+    expect(popup()!.textContent).toContain('2: only in row (B3)');
+  });
+
+  it('should keep the browser menu without explanation', () => {
+    fixture.componentRef.setInput('field', emptyField([1, 3]));
+    fixture.detectChanges();
+
+    const event = rightClick(element().querySelector('button')!);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(popup()).toBeNull();
+    expect(element().classList).not.toContain('has-explanation');
+  });
+
+  it.each([
+    ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
+    ['click outside', () => document.body.click()],
+    ['right click outside', () => rightClick(document.body)],
+    ['close button', () => (popup()!.querySelector('.btn-close') as HTMLElement).click()],
+    ['new field', () => fixture.componentRef.setInput('field', emptyField([1]))],
+  ])('should close the explanation: %s', (_, close) => {
+    showExplainedField();
+    rightClick(element().querySelector('button')!);
+    expect(popup()).not.toBeNull();
+
+    close();
+    fixture.detectChanges();
+
+    expect(popup()).toBeNull();
+  });
+
+  it('should highlight the cells of the selected explanation while the popup is open', () => {
+    const cells = (row: number) => [{ row, col: 0, level: 3 }];
+    fixture.componentRef.setInput('field', { ...emptyField([1]), notPossibleDetails: [
+      { text: 'first', cells: cells(1) },
+      { text: 'second', cells: cells(2) },
+    ] });
+    fixture.detectChanges();
+    expect(component.highlightCells()).toEqual([]);
+
+    rightClick(element().querySelector('button')!);
+    expect(component.highlightCells()).toEqual(cells(1));
+
+    (popup()!.querySelectorAll('.explanation-item')[1] as HTMLElement).click();
+    expect(component.highlightCells()).toEqual(cells(2));
+
+    component.closeExplanation();
+    expect(component.highlightCells()).toEqual([]);
+  });
+
   it('should emit next on click', () => {
     let emitted = false;
     component.next.subscribe(() => (emitted = true));

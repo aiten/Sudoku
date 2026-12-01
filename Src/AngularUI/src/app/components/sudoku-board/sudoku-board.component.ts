@@ -1,5 +1,5 @@
 
-import { Component, inject, linkedSignal, model } from '@angular/core';
+import { Component, computed, inject, linkedSignal, model, viewChildren } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { SudokuCellComponent } from '../sudoku-cell/sudoku-cell.component';
@@ -31,6 +31,28 @@ export class SudokuBoardComponent  {
     source: () => this.solveResultResource.hasValue() ? this.solveResultResource.value() : undefined,
     computation: (result, previous) => result ?? previous?.value
   });
+
+  private cells = viewChildren(SudokuCellComponent);
+
+  // level per cell position of the currently shown explanation
+  private highlights = computed(() => {
+    // if a cell is listed more than once, the later level in this list wins
+    const priority = [2, 5, 3, 4];
+    const highlights = new Map<number, number>();
+
+    for (const { row, col, level } of this.cells().flatMap(cell => cell.highlightCells())) {
+      const key = row * 9 + col;
+      const current = highlights.get(key);
+      if (current === undefined || priority.indexOf(level) > priority.indexOf(current)) {
+        highlights.set(key, level);
+      }
+    }
+    return highlights;
+  });
+
+  getHighlight(row: number, col: number) {
+    return this.highlights().get(row * 9 + col);
+  }
 
   getSolveResultField(row: number, col: number) : SudokuSolveField | undefined{
     return this.solveResult()?.field?.find(f => f.row == row && f.col == col);

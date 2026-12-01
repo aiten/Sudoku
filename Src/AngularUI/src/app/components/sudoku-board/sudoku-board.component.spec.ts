@@ -57,6 +57,41 @@ describe('SudokuBoardComponent', () => {
     expect(component.getSolveResultField(0, 0)).toBeUndefined();
   });
 
+  it('should highlight the causing cells while a popup is open', async () => {
+    const explained = (col: number, causeRow: number) => ({
+      row: 0, col, no: null, allPossible: [1, 2], possible: [1],
+      notPossibleDetails: [{ text: '2: test', cells: [
+        { row: causeRow, col: 0, level: 5 },
+        { row: causeRow, col: 0, level: 3 },
+      ] }],
+    });
+    fixture.componentRef.setInput('sudoku', sudoku);
+    fixture.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [explained(0, 4), explained(1, 5)] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const cells = host.querySelectorAll('app-sudoku-cell');
+    const highlighted = () => Array.from(cells).flatMap((cell, index) =>
+      cell.hasAttribute('data-highlight') ? [[index, cell.getAttribute('data-highlight')]] : []);
+    const open = async (index: number) => {
+      cells[index].querySelector('button')!.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+
+    await open(0);
+    expect(highlighted()).toEqual([[36, '3']]);
+
+    await open(1);   // closes the first popup
+    expect(highlighted()).toEqual([[45, '3']]);
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(highlighted()).toEqual([]);
+  });
+
   it('should update the sudoku on next', async () => {
     fixture.componentRef.setInput('sudoku', sudoku);
     fixture.detectChanges();

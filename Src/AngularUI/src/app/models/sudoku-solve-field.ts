@@ -7,4 +7,16 @@ export interface SudokuSolveField {
     allPossible: number[];
     possible: number[];
     notPossibleExplanation?: string[];
+    notPossibleDetails?: SudokuSolveExplanation[];   // missing on older servers
+}
+
+export interface SudokuSolveExplanation {
+    text: string;
+    cells: SudokuSolveExplanationCell[];
+}
+
+export interface SudokuSolveExplanationCell {
+    row: number;
+    col: number;
+    level: number;   // role of the cell, see NotPossibleBase.Explain on the server
 }
