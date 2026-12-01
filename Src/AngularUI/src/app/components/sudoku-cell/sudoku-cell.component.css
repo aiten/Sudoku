@@ -1,0 +1,59 @@
+/* the cell fills its grid area in the board; thin lines between cells */
+:host {
+    display: block;
+    height: 100%;
+    border-right: 1px solid rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+/* thick lines around the board and the 3x3 boxes (classes set by host binding) */
+:host(.box-left) {
+    border-left: 2px solid black;
+}
+
+:host(.box-top) {
+    border-top: 2px solid black;
+}
+
+:host(.box-right) {
+    border-right: 2px solid black;
+}
+
+:host(.box-bottom) {
+    border-bottom: 2px solid black;
+}
+
+.mycell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    text-align: center;
+    color: black;
+    cursor: pointer;
+}
+
+.mycell:hover {
+    filter: brightness(0.9);
+}
+
+/* cell has a number */
+.haveNo {
+    background-color: green;
+    color: white;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* empty cell with exactly one possible number */
+.isOnlyOne {
+    background-color: white;
+    font-size: 70%;
+}
+
+/* empty cell with several possible numbers */
+.isEmpty {
+    background-color: lightgrey;
+    font-size: 70%;
+}

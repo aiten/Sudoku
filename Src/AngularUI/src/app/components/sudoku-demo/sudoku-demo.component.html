@@ -1,0 +1,16 @@
+<h1>Sudoku Demos</h1>
+<div class="container-fluid">
+    @for (sudoku of sudokus; track $index; let idx = $index) {
+    <div class="row">
+        <h4>{{sudoku.title}}</h4>
+        <div class="col">
+            @if (sudoku.expanded()) {
+            <button class="menuHide-button" (click)='sudoku.expanded.set(false)'>Hide</button>
+            <app-sudoku-board [sudoku]="sudoku.content"></app-sudoku-board>
+            } @else {
+            <button class="menuHide-button" (click)='sudoku.expanded.set(true)'>Show</button>
+            }
+        </div>
+    </div>
+    }
+</div>

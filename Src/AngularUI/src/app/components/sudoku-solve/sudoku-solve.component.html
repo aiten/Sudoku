@@ -1,0 +1,7 @@
+<div class="toolbar">
+    <button class="btn btn-outline-primary" (click)="newSudoku()">New</button>
+</div>
+
+<app-sudoku-board [(sudoku)]="sudoku"></app-sudoku-board>
+
+<div class="solution-count">Solution Count: {{solutionCount()}}</div>

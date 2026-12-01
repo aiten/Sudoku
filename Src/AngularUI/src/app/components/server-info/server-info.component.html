@@ -1,0 +1,32 @@
+<div>
+    @if (serverInfoResource.error()) {
+      <div class="alert alert-danger">Error loading server info</div>
+    }
+    <hr />
+    <dl class="row">
+      <dt class="col-sm-2">
+        Name
+      </dt>
+      <dd class="col-sm-10">
+        {{ serverInfo()?.name }}
+      </dd>
+      <dt class="col-sm-2">
+        Version
+      </dt>
+      <dd class="col-sm-10">
+        {{ serverInfo()?.version }}
+      </dd>
+      <dt class="col-sm-2">
+        Copyright
+      </dt>
+      <dd class="col-sm-10">
+        {{ serverInfo()?.copyright }}
+      </dd>
+      <dt class="col-sm-2">
+        Full-Name
+      </dt>
+      <dd class="col-sm-10">
+        {{ serverInfo()?.fullName }}
+      </dd>
+    </dl>
+</div>

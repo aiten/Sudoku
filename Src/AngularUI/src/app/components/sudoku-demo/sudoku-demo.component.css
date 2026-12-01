@@ -1,0 +1,16 @@
+h4 {
+    margin-top: 1rem;
+}
+
+.menuHide-button {
+    padding: 0.125rem 0.75rem;
+    border: 1px solid #6c757d;
+    border-radius: 0.25rem;
+    background-color: white;
+    color: #6c757d;
+}
+
+.menuHide-button:hover {
+    background-color: #6c757d;
+    color: white;
+}
