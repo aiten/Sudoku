@@ -125,7 +125,7 @@ public static class SudokuExtensions
             {
                 Text  = notPossible.ToString()!,
                 Cells = notPossible.Explain(s, row, col)
-                    .Select(cell => new SudokuSolveExplanationCell { Row = cell.Row, Col = cell.Col, Level = cell.Level })
+                    .Select(cell => new SudokuSolveExplanationCell { Row = cell.Row, Col = cell.Col, Level = (int) cell.Level })
                     .ToList()
             })
             .ToList();

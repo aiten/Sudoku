@@ -6,8 +6,7 @@ export interface SudokuSolveField {
 
     allPossible: number[];
     possible: number[];
-    notPossibleExplanation?: string[];
-    notPossibleDetails?: SudokuSolveExplanation[];   // missing on older servers
+    notPossibleDetails?: SudokuSolveExplanation[];
 }
 
 export interface SudokuSolveExplanation {

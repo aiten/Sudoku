@@ -117,8 +117,12 @@
     cursor: pointer;
 }
 
-/* mark the highlighted explanation (only needed if there is a choice) */
-.explanation li:not(:only-child) .explanation-item.selected {
+.explanation-item:hover {
+    background-color: #f1edf9;
+}
+
+/* mark the highlighted explanation */
+.explanation-item.selected {
     background-color: #e2d9f3;
 }
 

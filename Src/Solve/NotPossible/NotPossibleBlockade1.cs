@@ -39,9 +39,9 @@ public class NotPossibleBlockade1 : NotPossibleBase
         BecauseNo   = int.Parse(serialized[3]);
     }
 
-    public override IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int myRow, int myCol)
+    public override IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int myRow, int myCol)
     {
-        var expl = new List<(int Row, int Col, int Level)>();
+        var expl = new List<(int Row, int Col, NotPossibleLevel Level)>();
         var pos  = (myRow, myCol).ConvertFrom(Orientation);
 
         foreach (var col in LoopExtensions.Cols)
@@ -51,7 +51,7 @@ public class NotPossibleBlockade1 : NotPossibleBase
 
             if (col != pos.Col && def.IsEmpty)
             {
-                expl.Add((rowCol.Row, rowCol.Col, 3));
+                expl.Add((rowCol.Row, rowCol.Col, NotPossibleLevel.Level3));
             }
         }
 

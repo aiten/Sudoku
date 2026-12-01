@@ -1,5 +1,10 @@
-import { Component, ElementRef, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { SudokuSolveExplanation, SudokuSolveExplanationCell, SudokuSolveField } from '../../models/sudoku-solve-field';
+
+// delays of the tooltip in ms: opening, so that it does not pop up while the mouse only passes by;
+// closing, so that the mouse can leave it for a moment
+export const TOOLTIP_OPEN_DELAY = 400;
+export const TOOLTIP_CLOSE_DELAY = 300;
 
 @Component({
   selector: 'app-sudoku-cell',
@@ -15,6 +20,9 @@ import { SudokuSolveExplanation, SudokuSolveExplanationCell, SudokuSolveField } 
     '[class.has-explanation]': 'explanations().length > 0',
     '[class.explaining]': 'showExplanation()',
     '[attr.data-highlight]': 'highlight() ?? null',
+    // tooltip: the popup is a child of the host, so moving into it does not leave the cell
+    '(mouseenter)': 'onMouseEnter()',
+    '(mouseleave)': 'onMouseLeave()',
     // close the explanation popup on clicks outside of this cell and on Escape
     '(document:click)': 'closeIfOutside($event)',
     '(document:contextmenu)': 'closeIfOutside($event)',
@@ -39,10 +47,7 @@ export class SudokuCellComponent {
       return [];
     }
 
-    // older servers only send the texts: nothing to highlight
-    return field.notPossibleDetails
-      ?? field.notPossibleExplanation?.map(text => ({ text, cells: [] }))
-      ?? [];
+    return field.notPossibleDetails ?? [];
   });
 
   // closes automatically when the field changes
@@ -52,15 +57,53 @@ export class SudokuCellComponent {
   });
 
   // index of the explanation whose cells are highlighted
-  selected = linkedSignal({
-    source: this.field,
-    computation: () => 0
+  selected = linkedSignal<boolean, number | undefined>({
+    source: this.showExplanation,
+    computation: () => undefined
+  });
+
+  // a pinned popup stays open when the mouse leaves the cell
+  private pinned = linkedSignal({
+    source: this.showExplanation,
+    computation: () => false
   });
 
   // cells to highlight by the board: only while the popup is open
-  highlightCells = computed<SudokuSolveExplanationCell[]>(() =>
-    this.showExplanation() ? this.explanations()[this.selected()]?.cells ?? [] : []
-  );
+  highlightCells = computed<SudokuSolveExplanationCell[]>(() => {
+    const selected = this.selected();
+    return this.showExplanation() && selected !== undefined
+      ? this.explanations()[selected]?.cells ?? []
+      : [];
+  });
+
+  private hoverTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.clearHoverTimer());
+  }
+
+  onMouseEnter() {
+    this.clearHoverTimer();
+    if (this.explanations().length > 0 && !this.showExplanation()) {
+      this.hoverTimer = setTimeout(() => this.showExplanation.set(true), TOOLTIP_OPEN_DELAY);
+    }
+  }
+
+  onMouseLeave() {
+    this.clearHoverTimer();
+    if (this.showExplanation() && !this.pinned()) {
+      this.hoverTimer = setTimeout(() => this.closeExplanation(), TOOLTIP_CLOSE_DELAY);
+    }
+  }
+
+  private clearHoverTimer() {
+    clearTimeout(this.hoverTimer);
+  }
+
+  select(index: number) {
+    this.selected.set(index);
+    this.pinned.set(true);
+  }
 
   // the popup can be moved, in case it covers highlighted cells
   offset = linkedSignal({
@@ -75,6 +118,7 @@ export class SudokuCellComponent {
       return;   // the close button is not a drag handle
     }
     event.preventDefault();
+    this.pinned.set(true);   // a moved popup shall stay
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     this.dragStart = { x: event.clientX - this.offset().x, y: event.clientY - this.offset().y };
   }
@@ -95,8 +139,9 @@ export class SudokuCellComponent {
       return;   // nothing to explain: keep the browser menu
     }
     event.preventDefault();
-    this.selected.set(0);
+    this.clearHoverTimer();
     this.showExplanation.set(true);
+    this.select(0);
   }
 
   onClick() {
@@ -105,6 +150,7 @@ export class SudokuCellComponent {
   }
 
   closeExplanation() {
+    this.clearHoverTimer();
     this.showExplanation.set(false);
   }
 

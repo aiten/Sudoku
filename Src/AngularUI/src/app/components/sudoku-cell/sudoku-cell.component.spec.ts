@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SudokuCellComponent } from './sudoku-cell.component';
+import { SudokuCellComponent, TOOLTIP_CLOSE_DELAY, TOOLTIP_OPEN_DELAY } from './sudoku-cell.component';
 import { SudokuSolveField } from '../../models/sudoku-solve-field';
 
 describe('SudokuCellComponent', () => {
@@ -88,7 +88,7 @@ describe('SudokuCellComponent', () => {
 
   const showExplainedField = () => {
     fixture.componentRef.setInput('field',
-      { ...emptyField([1, 3]), notPossibleExplanation: ['2: only in row (B3)'] });
+      { ...emptyField([1, 3]), notPossibleDetails: [{ text: '2: only in row (B3)', cells: [] }] });
     fixture.detectChanges();
   };
 
@@ -149,6 +149,66 @@ describe('SudokuCellComponent', () => {
 
     component.closeExplanation();
     expect(component.highlightCells()).toEqual([]);
+  });
+
+  describe('tooltip', () => {
+    const cells = [{ row: 1, col: 0, level: 3 }];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      fixture.componentRef.setInput('field',
+        { ...emptyField([1]), notPossibleDetails: [{ text: '2: test', cells }] });
+      fixture.detectChanges();
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    const mouse = (type: 'mouseenter' | 'mouseleave', wait: number) => {
+      element().dispatchEvent(new MouseEvent(type));
+      vi.advanceTimersByTime(wait);
+      fixture.detectChanges();
+    };
+    const item = () => popup()!.querySelector('.explanation-item') as HTMLElement;
+
+    it('should open delayed on hover without highlighting', () => {
+      mouse('mouseenter', TOOLTIP_OPEN_DELAY - 1);
+      expect(popup()).toBeNull();
+
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+
+      expect(item().textContent).toContain('2: test');
+      expect(component.highlightCells()).toEqual([]);
+    });
+
+    it('should not open if the mouse only passes by', () => {
+      mouse('mouseenter', TOOLTIP_OPEN_DELAY - 1);
+      mouse('mouseleave', TOOLTIP_OPEN_DELAY);
+      expect(popup()).toBeNull();
+    });
+
+    it('should close after leaving without selection', () => {
+      mouse('mouseenter', TOOLTIP_OPEN_DELAY);
+      mouse('mouseleave', TOOLTIP_CLOSE_DELAY);
+      expect(popup()).toBeNull();
+    });
+
+    it('should stay open after selecting an entry', () => {
+      mouse('mouseenter', TOOLTIP_OPEN_DELAY);
+      item().click();
+      mouse('mouseleave', TOOLTIP_CLOSE_DELAY);
+
+      expect(popup()).not.toBeNull();
+      expect(component.highlightCells()).toEqual(cells);
+    });
+
+    it('should not open after a click on the cell', () => {
+      mouse('mouseenter', 0);
+      element().querySelector('button')!.click();
+      vi.advanceTimersByTime(TOOLTIP_OPEN_DELAY);
+      fixture.detectChanges();
+      expect(popup()).toBeNull();
+    });
   });
 
   it('should emit next on click', () => {

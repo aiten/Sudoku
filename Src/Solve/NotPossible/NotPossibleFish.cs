@@ -42,9 +42,9 @@ public class NotPossibleFish : NotPossibleBase
         BecauseCol  = serialized[4].FromRowList();
     }
 
-    public override IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int myRow, int myCol)
+    public override IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int myRow, int myCol)
     {
-        var expl = new List<(int Row, int Col, int Level)>();
+        var expl = new List<(int Row, int Col, NotPossibleLevel Level)>();
 
         foreach (var row in BecauseRow)
         {
@@ -54,7 +54,7 @@ public class NotPossibleFish : NotPossibleBase
                     if (!BecauseCol.Contains(col))
                     {
                         var rowCol = ConvertTo(row, col);
-                        expl.Add((rowCol.row, rowCol.col, 1));
+                        expl.Add((rowCol.row, rowCol.col, NotPossibleLevel.Level1));
                     }
                 }
 */
@@ -63,7 +63,7 @@ public class NotPossibleFish : NotPossibleBase
                 var rowCol = (row, col).ConvertTo(Orientation);
                 if (sudoku.GetDef(rowCol.Row, rowCol.Col).IsEmpty)
                 {
-                    expl.Add((rowCol.Row, rowCol.Col, 3));
+                    expl.Add((rowCol.Row, rowCol.Col, NotPossibleLevel.Level3));
                 }
             }
         }
@@ -76,7 +76,7 @@ public class NotPossibleFish : NotPossibleBase
                 {
                     var rowCol = (row, col).ConvertTo(Orientation);
                     var def    = sudoku.GetDef(rowCol.Row, rowCol.Col);
-                    var isRole = def.IsPossibleMainRule(ForNo) && def.IsNotPossible(ForNo) ? 5 : 2;
+                    var isRole = def.IsPossibleMainRule(ForNo) && def.IsNotPossible(ForNo) ? NotPossibleLevel.Level5 : NotPossibleLevel.Level2;
                     expl.Add((rowCol.Row, rowCol.Col, isRole));
                 }
             }

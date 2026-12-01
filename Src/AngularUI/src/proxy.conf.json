@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://h-aitenbichler.cloud.htl-leonding.ac.at/sudokusolve",
+    "target": "https://sudokusolve.aitenbichler.cc",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"

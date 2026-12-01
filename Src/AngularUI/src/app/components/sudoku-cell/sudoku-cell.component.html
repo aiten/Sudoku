@@ -1,5 +1,4 @@
-<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)"
-    [title]="explanations().length > 0 ? 'Right-click for explanation' : ''">{{text()}}</button>
+<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)">{{text()}}</button>
 
 @if (showExplanation()) {
 <div class="explanation" [class.align-right]="col() > 4" role="dialog" aria-label="Explanation"
@@ -13,7 +12,7 @@
         @for (explanation of explanations(); track $index) {
         <li>
             <button type="button" class="explanation-item" [class.selected]="$index === selected()"
-                [attr.aria-pressed]="$index === selected()" (click)="selected.set($index)">{{explanation.text}}</button>
+                [attr.aria-pressed]="$index === selected()" (click)="select($index)">{{explanation.text}}</button>
         </li>
         }
     </ul>

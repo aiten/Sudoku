@@ -40,15 +40,15 @@ public class NotPossibleWWing : NotPossibleBase
         StrongLinkField2 = serialized[6].FromCellString();
     }
 
-    public override IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int myRow, int myCol)
+    public override IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int myRow, int myCol)
     {
-        var expl = new List<(int Row, int Col, int Level)>();
+        var expl = new List<(int Row, int Col, NotPossibleLevel Level)>();
 
-        expl.Add((PairField1.Row, PairField1.Col, 4));
-        expl.Add((PairField2.Row, PairField2.Col, 4));
+        expl.Add((PairField1.Row, PairField1.Col, NotPossibleLevel.Level4));
+        expl.Add((PairField2.Row, PairField2.Col, NotPossibleLevel.Level4));
 
-        expl.Add((StrongLinkField1.Row, StrongLinkField1.Col, 3));
-        expl.Add((StrongLinkField2.Row, StrongLinkField2.Col, 3));
+        expl.Add((StrongLinkField1.Row, StrongLinkField1.Col, NotPossibleLevel.Level3));
+        expl.Add((StrongLinkField2.Row, StrongLinkField2.Col, NotPossibleLevel.Level3));
 /*
                         var intersect = IntersectExplain(sudoku, myRow, myCol);
 
