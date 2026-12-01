@@ -76,8 +76,11 @@ public class NotPossibleFish : NotPossibleBase
                 {
                     var rowCol = (row, col).ConvertTo(Orientation);
                     var def    = sudoku.GetDef(rowCol.Row, rowCol.Col);
-                    var isRole = def.IsPossibleMainRule(ForNo) && def.IsNotPossible(ForNo) ? NotPossibleLevel.Level5 : NotPossibleLevel.Level2;
-                    expl.Add((rowCol.Row, rowCol.Col, isRole));
+                    if (!def.HasNo)
+                    {
+                        var isRole = def.IsPossibleMainRule(ForNo) && def.IsNotPossible(ForNo) ? NotPossibleLevel.Level5 : NotPossibleLevel.Level2;
+                        expl.Add((rowCol.Row, rowCol.Col, isRole));
+                    }
                 }
             }
         }
