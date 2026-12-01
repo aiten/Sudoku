@@ -1,4 +1,4 @@
-/*
+﻿/*
   This file is part of Sudoku - A library to solve a sudoku.
 
   Copyright (c) Herbert Aitenbichler
@@ -16,13 +16,14 @@
 
 using System.Reflection;
 
+using Scalar.AspNetCore;
+
 using Sudoku.Solve;
 using Sudoku.Solve.Server.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 builder.Services.AddCors();
 
 var app = builder.Build();
@@ -31,8 +32,8 @@ app.UsePathBase("/sudokusolve");
 
 // if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 // Add CORS to support Single Page Apps (SPAs)
@@ -47,7 +48,6 @@ app.MapGet("/api/sudoku", (string[] sudoku) =>
         var s = sudoku.ToArray().CreateSudoku();
         return s.GetSolveInfo();
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 app.MapGet("/api/sudoku/smart", (string[] sudoku) =>
@@ -60,7 +60,6 @@ app.MapGet("/api/sudoku/smart", (string[] sudoku) =>
             Info   = s.SmartPrintInfo()
         };
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 
@@ -72,7 +71,6 @@ app.MapGet("/api/sudoku/next", (string[] sudoku, int row, int col) =>
 
         return s.SmartPrint(string.Empty);
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 app.MapGet("/api/sudoku/set", (string[] sudoku, int row, int col, int no) =>
@@ -82,7 +80,6 @@ app.MapGet("/api/sudoku/set", (string[] sudoku, int row, int col, int no) =>
 
         return s.SmartPrint(string.Empty);
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 app.MapGet("/api/sudoku/solutioncount", (string[] sudoku) =>
@@ -107,7 +104,6 @@ app.MapGet("/api/sudoku/solutioncount", (string[] sudoku) =>
 
         throw new TimeoutException("The function has taken longer than the maximum time allowed.");
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 app.MapGet("/api/sudoku/finish", (string[] sudoku) =>
@@ -123,7 +119,6 @@ app.MapGet("/api/sudoku/finish", (string[] sudoku) =>
         }
         throw new ("Cannot solve sudoku.");
     })
-    .WithOpenApi()
     .WithTags(SudokuTag);
 
 
@@ -143,11 +138,11 @@ static Info Info()
 
 const string InfoTag = "Info";
 
-app.MapGet("/api/info",           () => Info()).WithOpenApi().WithTags(InfoTag);
-app.MapGet("/api/info/version",   () => Info().Version.ToString()).WithOpenApi().WithTags(InfoTag);
-app.MapGet("/api/info/name",      () => Info().Name).WithOpenApi().WithTags(InfoTag);
-app.MapGet("/api/info/fullname",  () => Info().FullName).WithOpenApi().WithTags(InfoTag);
-app.MapGet("/api/info/copyright", () => Info().Copyright).WithOpenApi().WithTags(InfoTag);
+app.MapGet("/api/info",           () => Info()).WithTags(InfoTag);
+app.MapGet("/api/info/version",   () => Info().Version.ToString()).WithTags(InfoTag);
+app.MapGet("/api/info/name",      () => Info().Name).WithTags(InfoTag);
+app.MapGet("/api/info/fullname",  () => Info().FullName).WithTags(InfoTag);
+app.MapGet("/api/info/copyright", () => Info().Copyright).WithTags(InfoTag);
 
 app.MapGet("/", () => Info());
 
