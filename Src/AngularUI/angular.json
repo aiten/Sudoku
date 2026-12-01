@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "rest-call-demo": {
+    "sudoku-ui": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -75,10 +75,10 @@
         },
           "configurations": {
             "production": {
-              "buildTarget": "rest-call-demo:build:production"
+              "buildTarget": "sudoku-ui:build:production"
             },
             "development": {
-              "buildTarget": "rest-call-demo:build:development"
+              "buildTarget": "sudoku-ui:build:development"
             }
           },
           "defaultConfiguration": "development"

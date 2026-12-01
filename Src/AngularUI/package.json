@@ -1,5 +1,5 @@
 {
-  "name": "rest-call-demo",
+  "name": "sudoku-ui",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
