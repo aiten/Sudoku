@@ -19,13 +19,18 @@
 
 .scell {
     text-align: center;
-    border: 0.5px solid rgba(0, 0, 0, 0.8);
+    border: 0.5px solid #000;
     padding: 0px;
 }
 
-.scell:nth-child(3n-1) {
-    border-left: 2px solid rgba(0, 0, 0, 0.8);
+.scell {
+    border: 0.5px solid #000;
 }
+
+.scell.bl { border-left: 3px solid #000; }
+.scell.br { border-right: 3px solid #000; }
+.scell.bt { border-top: 3px solid #000; }
+.scell.bb { border-bottom: 3px solid #000; }
 .mycell {
     display: block;
     text-align: center;

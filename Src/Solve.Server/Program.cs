@@ -88,18 +88,22 @@ app.MapGet("/api/sudoku/set", (string[] sudoku, int row, int col, int no) =>
 app.MapGet("/api/sudoku/solutioncount", (string[] sudoku) =>
     {
         var s   = sudoku.ToArray().CreateSudoku();
-        var cts = new CancellationTokenSource();
 
-        var task = Task.Run(() => { return s.CalcPossibleSolutions(cts.Token); });
-
-        bool isCompletedSuccessfully = task.Wait(TimeSpan.FromMilliseconds(1000));
-
-        if (isCompletedSuccessfully)
+        if (s.StepCount > 20)
         {
-            return task.Result;
+            var cts = new CancellationTokenSource();
+
+            var task = Task.Run(() => { return s.CalcPossibleSolutions(cts.Token); });
+
+            bool isCompletedSuccessfully = task.Wait(TimeSpan.FromMilliseconds(1000));
+
+            if (isCompletedSuccessfully)
+            {
+                return task.Result;
+            }
+
+            cts.Cancel(false);
         }
-        
-        cts.Cancel(false);
 
         throw new TimeoutException("The function has taken longer than the maximum time allowed.");
     })
