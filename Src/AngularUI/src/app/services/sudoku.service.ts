@@ -37,6 +37,13 @@ export class SudokuService {
     });
   }
 
+  // no: 1-9 sets the number (if allowed), 0 clears the cell
+  setNo(sudoku: string[], row: number, col: number, no: number) {
+    return this.http.get<string[]>(`${this.apiUrl}/sudoku/set`, {
+      params: this.sudokuParams(sudoku).set('row', row).set('col', col).set('no', no)
+    });
+  }
+
   // solves the whole sudoku; fails if it cannot be solved
   finish(sudoku: string[]) {
     return this.http.get<SudokuFinishResult>(`${this.apiUrl}/sudoku/finish`, {

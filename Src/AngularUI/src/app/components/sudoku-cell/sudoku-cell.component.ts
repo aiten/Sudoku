@@ -37,6 +37,7 @@ export class SudokuCellComponent {
   field = input<SudokuSolveField>();
   highlight = input<number>();   // level, if this cell is part of the shown explanation
   next = output();
+  set = output<number>();   // key 0-9 pressed: 0 clears the cell
 
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -84,6 +85,8 @@ export class SudokuCellComponent {
   }
 
   onMouseEnter() {
+    // hovering focuses the cell, so that a number can be typed without changing it by a click
+    this.element.nativeElement.querySelector<HTMLElement>('.mycell')?.focus({ preventScroll: true });
     this.clearHoverTimer();
     if (this.explanations().length > 0 && !this.showExplanation()) {
       this.hoverTimer = setTimeout(() => this.showExplanation.set(true), TOOLTIP_OPEN_DELAY);
@@ -175,6 +178,16 @@ export class SudokuCellComponent {
     }
     this.closeExplanation();
     this.next.emit();
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    // keep browser shortcuts like Ctrl+0
+    if (event.ctrlKey || event.altKey || event.metaKey || !/^[0-9]$/.test(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    this.closeExplanation();
+    this.set.emit(Number(event.key));
   }
 
   closeExplanation() {

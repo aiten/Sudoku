@@ -1,4 +1,4 @@
-<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)"
+<button [class]="cssClass()" (click)="onClick()" (keydown)="onKeyDown($event)" (contextmenu)="onContextMenu($event)"
     (pointerdown)="onPointerDown($event)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()"
     (pointercancel)="cancelLongPress()">{{text()}}</button>
 

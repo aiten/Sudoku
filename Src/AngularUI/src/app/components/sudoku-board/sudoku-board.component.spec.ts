@@ -92,6 +92,28 @@ describe('SudokuBoardComponent', () => {
     expect(highlighted()).toEqual([]);
   });
 
+  it('should set the typed number', async () => {
+    fixture.componentRef.setInput('sudoku', sudoku);
+    fixture.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
+
+    const changed = [' ,5, , , , , , , ', ...sudoku.slice(1)];
+    (fixture.nativeElement as HTMLElement).querySelectorAll('app-sudoku-cell button')[1]
+      .dispatchEvent(new KeyboardEvent('keydown', { key: '5' }));
+    const req = httpMock.expectOne(r => r.url === '/api/sudoku/set');
+    expect(req.request.params.getAll('sudoku')).toEqual(sudoku);
+    expect(req.request.params.get('row')).toBe('0');
+    expect(req.request.params.get('col')).toBe('1');
+    expect(req.request.params.get('no')).toBe('5');
+    req.flush(changed);
+
+    expect(component.sudoku()).toEqual(changed);
+
+    fixture.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
+    await fixture.whenStable();
+  });
+
   it('should update the sudoku on next', async () => {
     fixture.componentRef.setInput('sudoku', sudoku);
     fixture.detectChanges();

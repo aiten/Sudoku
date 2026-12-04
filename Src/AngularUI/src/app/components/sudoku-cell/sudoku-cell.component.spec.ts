@@ -211,6 +211,27 @@ describe('SudokuCellComponent', () => {
     });
   });
 
+  it('should focus the cell on hover', () => {
+    document.body.appendChild(element());
+    element().dispatchEvent(new MouseEvent('mouseenter'));
+    expect(document.activeElement).toBe(element().querySelector('.mycell'));
+    element().remove();
+  });
+
+  it('should emit the number of a pressed key', () => {
+    const emitted: number[] = [];
+    component.set.subscribe(no => emitted.push(no));
+    const press = (init: KeyboardEventInit) =>
+      element().querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', init));
+
+    press({ key: '0' });
+    press({ key: '7' });
+    press({ key: 'a' });
+    press({ key: '0', ctrlKey: true });
+
+    expect(emitted).toEqual([0, 7]);
+  });
+
   it('should emit next on click', () => {
     let emitted = false;
     component.next.subscribe(() => (emitted = true));

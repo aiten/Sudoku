@@ -71,4 +71,16 @@ export class SudokuBoardComponent  {
     });
 
   }
+
+  // the server returns the unchanged sudoku if the number is not allowed
+  onSet(row: number, col: number, no: number){
+    this.sudokuService.setNo(this.sudoku()!,row,col,no).subscribe({
+      next: data=>{
+        this.sudoku.set(data);
+      },
+      error: error=>{
+        console.error('Error set:', error);
+      }
+    });
+  }
 }

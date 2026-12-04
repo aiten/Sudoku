@@ -42,6 +42,12 @@
     filter: brightness(0.9);
 }
 
+/* the cell which receives the number keys */
+.mycell:focus {
+    outline: 3px solid dodgerblue;
+    outline-offset: -3px;
+}
+
 /* cell has a number */
 .haveNo {
     background-color: green;
