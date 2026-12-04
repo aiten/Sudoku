@@ -94,7 +94,7 @@ export class SudokuSolveComponent {
         }
         const recognized = prepareRecognized(result);
         if (recognized.empty) {
-          this.recognizeError.set('No digits could be read. Is the photo upright?');
+          this.recognizeError.set('No digits could be read.');
           return;
         }
         this.sudoku.set(recognized.sudoku);

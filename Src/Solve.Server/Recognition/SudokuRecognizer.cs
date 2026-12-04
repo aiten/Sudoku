@@ -21,8 +21,8 @@ using OpenCvSharp;
 using Models;
 
 /// <summary>
-/// Finds a printed sudoku in a photo and reads its digits.
-/// The photo has to be roughly upright (rotation less than 45 degrees).
+/// Finds a printed or displayed sudoku in a photo and reads its digits.
+/// The digits may be darker or lighter than their cell, the photo may be rotated.
 /// </summary>
 public sealed class SudokuRecognizer
 {
@@ -33,6 +33,12 @@ public sealed class SudokuRecognizer
     private const int    MinGridLines  = 8;    // of 10 in each direction
     private const double MinScore      = 0.5;  // below: not a digit we can read
     private const double SureScore     = 0.8;  // below: report as uncertain
+    private const int    CellMargin    = CellSize / 10; // ignored at each side of a cell: grid lines
+    private const int    MinContrast   = 35;   // gray levels between a digit and its background
+    private const double MaxAspect     = 1.25; // cells up to this width/height ratio count as square
+
+    // a rotated sudoku must match clearly better than the upright one
+    private const double RotationBonus = 0.02;
 
     private readonly DigitClassifier _classifier = new();
 
@@ -41,9 +47,17 @@ public sealed class SudokuRecognizer
     public SudokuRecognizeResult? Recognize(byte[] image)
     {
         using var gray = Load(image);
-        using var grid = FindGrid(gray);
+        var       grid = FindGrid(gray);
 
-        return grid is null ? null : ReadCells(grid);
+        if (grid is null)
+        {
+            return null;
+        }
+
+        using (grid.Image)
+        {
+            return ReadGrid(grid);
+        }
     }
 
     private static Mat Load(byte[] image)
@@ -69,20 +83,36 @@ public sealed class SudokuRecognizer
         return gray;
     }
 
-    // dark print on light paper => white on black, independent of uneven lighting
-    private static Mat Binarize(Mat gray, int blockSize)
+    // the rectified (square) grid and the aspect of its cells in the photo
+    private sealed record Grid(Mat Image, double Aspect);
+
+    private enum Lines
     {
-        var binary = new Mat();
+        Dark,  // darker than the background, e.g. print on paper
+        Light  // lighter than the background, e.g. dark mode
+    }
+
+    // lines (and digits) => white on black, independent of uneven lighting
+    private static Mat Binarize(Mat gray, int blockSize, Lines lines)
+    {
         using var blurred = new Mat();
         Cv2.GaussianBlur(gray, blurred, new Size(5, 5), 0);
-        Cv2.AdaptiveThreshold(blurred, binary, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.BinaryInv, blockSize, 10);
+
+        var binary = new Mat();
+        Cv2.AdaptiveThreshold(blurred, binary, 255, AdaptiveThresholdTypes.GaussianC,
+            lines == Lines.Light ? ThresholdTypes.Binary : ThresholdTypes.BinaryInv, blockSize, lines == Lines.Light ? -10 : 10);
         return binary;
     }
 
     // Looks for large quadrilaterals and returns the first one containing a 9x9 grid, rectified to GridSize x GridSize.
-    private static Mat? FindGrid(Mat gray)
+    private static Grid? FindGrid(Mat gray)
     {
-        using var binary = Binarize(gray, 31);
+        return FindGrid(gray, Lines.Dark) ?? FindGrid(gray, Lines.Light);
+    }
+
+    private static Grid? FindGrid(Mat gray, Lines lines)
+    {
+        using var binary = Binarize(gray, 31, lines);
         using var kernel = Cv2.GetStructuringElement(MorphShapes.Rect, new Size(3, 3));
         Cv2.Dilate(binary, binary, kernel);
 
@@ -101,9 +131,10 @@ public sealed class SudokuRecognizer
         foreach (var corners in candidates)
         {
             var grid = Rectify(gray, corners);
-            if (HasGridLines(grid))
+            // on light paper the bright edges beside dark lines must not count as lines
+            if ((lines == Lines.Dark || IsDark(grid)) && HasGridLines(grid, lines))
             {
-                return grid;
+                return new Grid(grid, Aspect(corners));
             }
 
             grid.Dispose();
@@ -112,15 +143,32 @@ public sealed class SudokuRecognizer
         return null;
     }
 
+    // clockwise around the center, starting with the corner next to the top left of the image
+    private static Point[] SortCorners(Point[] corners)
+    {
+        var centerX = corners.Average(p => p.X);
+        var centerY = corners.Average(p => p.Y);
+
+        var clockwise = corners.OrderBy(p => Math.Atan2(p.Y - centerY, p.X - centerX)).ToList();
+        var first     = clockwise.IndexOf(clockwise.MinBy(p => p.X + p.Y));
+        return Enumerable.Range(0, 4).Select(i => clockwise[(first + i) % 4]).ToArray();
+    }
+
+    // Width / height of the cells. Only clearly non square cells (e.g. a wide window on a screen) are
+    // reported: smaller differences come from the perspective, which is already corrected by Rectify.
+    private static double Aspect(Point[] corners)
+    {
+        var c      = SortCorners(corners);
+        var width  = c[0].DistanceTo(c[1]) + c[3].DistanceTo(c[2]);
+        var height = c[0].DistanceTo(c[3]) + c[1].DistanceTo(c[2]);
+        var aspect = width / height;
+
+        return aspect > MaxAspect || aspect < 1 / MaxAspect ? aspect : 1;
+    }
+
     private static Mat Rectify(Mat gray, Point[] corners)
     {
-        var source = new[]
-        {
-            corners.MinBy(p => p.X + p.Y), // top left
-            corners.MaxBy(p => p.X - p.Y), // top right
-            corners.MaxBy(p => p.X + p.Y), // bottom right
-            corners.MinBy(p => p.X - p.Y)  // bottom left
-        };
+        var source = SortCorners(corners);
 
         var target = new[]
         {
@@ -146,9 +194,17 @@ public sealed class SudokuRecognizer
         return lines;
     }
 
-    private static bool HasGridLines(Mat grid)
+    // most of the pixels are darker than medium gray
+    private static bool IsDark(Mat grid)
     {
-        using var binary     = Binarize(grid, 51);
+        using var bright = new Mat();
+        Cv2.Threshold(grid, bright, 128, 255, ThresholdTypes.Binary);
+        return Cv2.CountNonZero(bright) < grid.Rows * grid.Cols / 2;
+    }
+
+    private static bool HasGridLines(Mat grid, Lines lines)
+    {
+        using var binary     = Binarize(grid, 51, lines);
         using var horizontal = ExtractLines(binary, new Size(CellSize / 2, 1));
         using var vertical   = ExtractLines(binary, new Size(1, CellSize / 2));
 
@@ -179,34 +235,60 @@ public sealed class SudokuRecognizer
         return count;
     }
 
-    private SudokuRecognizeResult ReadCells(Mat grid)
+    // The top left corner of the grid in the image is not necessarily the top left corner of the sudoku:
+    // read all four rotations and take the one where the digits match best.
+    private SudokuRecognizeResult ReadGrid(Grid grid)
     {
-        using var binary = Binarize(grid, 51);
+        var best = ReadCells(grid.Image, grid.Aspect);
 
-        // remove the grid lines, digits are much shorter than 80% of a cell
-        using (var horizontal = ExtractLines(binary, new Size(CellSize * 4 / 5, 1)))
-        using (var vertical = ExtractLines(binary, new Size(1, CellSize * 4 / 5)))
+        foreach (var rotation in new[] { RotateFlags.Rotate90Clockwise, RotateFlags.Rotate180, RotateFlags.Rotate90Counterclockwise })
         {
-            Cv2.Subtract(binary, horizontal, binary);
-            Cv2.Subtract(binary, vertical,   binary);
+            using var rotated = new Mat();
+            Cv2.Rotate(grid.Image, rotated, rotation);
+
+            // a quarter turn exchanges width and height
+            var reading = ReadCells(rotated, rotation == RotateFlags.Rotate180 ? grid.Aspect : 1 / grid.Aspect);
+            if (reading.Score > best.Score + RotationBonus)
+            {
+                best = reading;
+            }
         }
 
+        return new SudokuRecognizeResult
+        {
+            Sudoku    = ToLines(best.Values),
+            Uncertain = best.Uncertain,
+            IsValid   = IsValid(best.Values)
+        };
+    }
+
+    // Score: average similarity of all found digits
+    private (int[,] Values, List<SudokuRecognizeCell> Uncertain, double Score) ReadCells(Mat grid, double aspect)
+    {
         var values    = new int[9, 9];
         var uncertain = new List<SudokuRecognizeCell>();
+        var scores    = new List<double>();
 
         for (var row = 0; row < 9; row++)
         {
             for (var col = 0; col < 9; col++)
             {
-                using var cell  = new Mat(binary, new Rect(col * CellSize, row * CellSize, CellSize, CellSize));
-                using var glyph = FindGlyph(cell);
+                using var cell  = new Mat(grid, new Rect(col * CellSize, row * CellSize, CellSize, CellSize));
+                using var glyph = FindGlyph(cell, aspect);
 
                 if (glyph is null)
                 {
                     continue;
                 }
 
+                // restore the proportions of the digit, which got lost by making the cells square
+                if (aspect != 1)
+                {
+                    Cv2.Resize(glyph, glyph, new Size(), Math.Max(1, aspect), Math.Max(1, 1 / aspect), InterpolationFlags.Linear);
+                }
+
                 var (digit, score) = _classifier.Classify(glyph);
+                scores.Add(score);
 
                 if (score >= MinScore)
                 {
@@ -220,23 +302,54 @@ public sealed class SudokuRecognizer
             }
         }
 
-        return new SudokuRecognizeResult
+        return (values, uncertain, scores.Count == 0 ? 0 : scores.Average());
+    }
+
+    // Separates the cell into digit (white) and background (black), whichever of both is darker.
+    // Returns null for a cell without enough contrast to contain a digit.
+    private static Mat? BinarizeCell(Mat cell)
+    {
+        using var inner   = new Mat(cell, new Rect(CellMargin, CellMargin, CellSize - 2 * CellMargin, CellSize - 2 * CellMargin));
+        using var blurred = new Mat();
+        Cv2.GaussianBlur(inner, blurred, new Size(3, 3), 0);
+
+        var binary = new Mat();
+        Cv2.Threshold(blurred, binary, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
+
+        using var inverted = new Mat();
+        Cv2.BitwiseNot(binary, inverted);
+
+        var contrast = Cv2.Mean(blurred, binary).Val0 - Cv2.Mean(blurred, inverted).Val0;
+        if (contrast < MinContrast)
         {
-            Sudoku    = ToLines(values),
-            Uncertain = uncertain,
-            IsValid   = IsValid(values)
-        };
+            binary.Dispose();
+            return null;
+        }
+
+        // the digit covers less area than the background
+        if (Cv2.CountNonZero(binary) > binary.Rows * binary.Cols / 2)
+        {
+            inverted.CopyTo(binary);
+        }
+
+        return binary;
     }
 
     // The digit is the largest blob near the center of the cell with the height of a digit.
     // Smaller blobs are noise or pencil marks.
-    private static Mat? FindGlyph(Mat cell)
+    private static Mat? FindGlyph(Mat cell, double aspect)
     {
+        using var binary = BinarizeCell(cell);
+        if (binary is null)
+        {
+            return null;
+        }
+
         using var labels    = new Mat();
         using var stats     = new Mat();
         using var centroids = new Mat();
 
-        var count = Cv2.ConnectedComponentsWithStats(cell, labels, stats, centroids);
+        var count = Cv2.ConnectedComponentsWithStats(binary, labels, stats, centroids);
 
         var  bestArea  = 0;
         var  bestLabel = 0;
@@ -250,11 +363,11 @@ public sealed class SudokuRecognizer
                 stats.At<int>(label, (int)ConnectedComponentsTypes.Width),
                 stats.At<int>(label, (int)ConnectedComponentsTypes.Height));
             var area    = stats.At<int>(label, (int)ConnectedComponentsTypes.Area);
-            var centerX = rect.X + rect.Width / 2;
-            var centerY = rect.Y + rect.Height / 2;
+            var centerX = CellMargin + rect.X + rect.Width / 2;
+            var centerY = CellMargin + rect.Y + rect.Height / 2;
 
             var isDigit = rect.Height >= CellSize * 0.25 && rect.Height <= CellSize * 0.9 &&
-                          rect.Width >= CellSize * 0.07 && rect.Width <= CellSize * 0.75 &&
+                          rect.Width >= CellSize * 0.07 / Math.Max(1, aspect) && rect.Width <= CellSize * 0.75 &&
                           centerX > CellSize * 0.2 && centerX < CellSize * 0.8 &&
                           centerY > CellSize * 0.2 && centerY < CellSize * 0.8;
 

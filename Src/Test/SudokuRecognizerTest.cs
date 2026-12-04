@@ -42,6 +42,9 @@ public class SudokuRecognizerTest
     [InlineData("Corbel")]
     [InlineData("Constantia")]
     [InlineData("BookmanOldStyle")]
+    // coloured cells with light digits
+    [InlineData("GreenCells")]
+    [InlineData("AppBoard")]
     public void RecognizeFlatImageTest(string font)
     {
         var result = Recognizer.Recognize(File.ReadAllBytes(FileName(font)));
@@ -64,6 +67,60 @@ public class SudokuRecognizerTest
         result!.Sudoku.Should().Equal(Expected);
     }
 
+    [Theory]
+    [InlineData("Arial")]
+    [InlineData("Candara")]
+    [InlineData("GreenCells")]
+    public void RecognizeDarkModeTest(string name)
+    {
+        using var page = Cv2.ImRead(FileName(name), ImreadModes.Grayscale);
+        Cv2.BitwiseNot(page, page);
+
+        var result = Recognizer.Recognize(page.ToBytes(".png"));
+
+        result.Should().NotBeNull();
+        result!.Sudoku.Should().Equal(Expected);
+    }
+
+    [Theory]
+    [InlineData("Arial", RotateFlags.Rotate90Clockwise)]
+    [InlineData("Arial", RotateFlags.Rotate180)]
+    [InlineData("Arial", RotateFlags.Rotate90Counterclockwise)]
+    [InlineData("TrebuchetMS", RotateFlags.Rotate180)]
+    [InlineData("TimesNewRoman", RotateFlags.Rotate90Clockwise)]
+    [InlineData("AppBoard", RotateFlags.Rotate90Counterclockwise)]
+    public void RecognizeRotatedImageTest(string name, RotateFlags rotation)
+    {
+        using var page    = Cv2.ImRead(FileName(name), ImreadModes.Grayscale);
+        using var rotated = new Mat();
+        Cv2.Rotate(page, rotated, rotation);
+
+        var result = Recognizer.Recognize(rotated.ToBytes(".png"));
+
+        result.Should().NotBeNull();
+        result!.Sudoku.Should().Equal(Expected);
+    }
+
+    [Theory]
+    [InlineData(30)]
+    [InlineData(45)]
+    [InlineData(135)]
+    [InlineData(250)]
+    public void RecognizeTiltedImageTest(double angle)
+    {
+        using var page     = Cv2.ImRead(FileName("Arial"), ImreadModes.Grayscale);
+        using var rotation = Cv2.GetRotationMatrix2D(new Point2f(600, 600), angle, 1);
+        using var large    = new Mat();
+        Cv2.CopyMakeBorder(page, large, 150, 150, 200, 200, BorderTypes.Constant, Scalar.All(255));
+        using var rotated = new Mat();
+        Cv2.WarpAffine(large, rotated, rotation, new Size(1200, 1200), InterpolationFlags.Linear, BorderTypes.Constant, Scalar.All(255));
+
+        var result = Recognizer.Recognize(rotated.ToBytes(".png"));
+
+        result.Should().NotBeNull();
+        result!.Sudoku.Should().Equal(Expected);
+    }
+
     [Fact]
     public void NoSudokuFoundTest()
     {
@@ -71,6 +128,18 @@ public class SudokuRecognizerTest
         Cv2.Rectangle(image, new Rect(100, 100, 500, 400), Scalar.All(0), 5);
 
         Recognizer.Recognize(image.ToBytes(".png")).Should().BeNull();
+    }
+
+    // light lines are only accepted on a dark background
+    [Fact]
+    public void NoOuterBorderTest()
+    {
+        using var page = Cv2.ImRead(FileName("Arial"), ImreadModes.Grayscale);
+
+        // erase the outer lines of the grid (40..760 x 120..840)
+        Cv2.Rectangle(page, new Rect(40, 120, 721, 721), Scalar.All(255), 8);
+
+        Recognizer.Recognize(page.ToBytes(".png")).Should().BeNull();
     }
 
     [Fact]
