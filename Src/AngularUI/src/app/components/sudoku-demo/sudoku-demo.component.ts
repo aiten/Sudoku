@@ -16,7 +16,7 @@ export class SudokuDemoComponent {
 // taken from Test/SudokuUnitTestGenerated.cs (title = test name without "Test")
 const demoSudokus: { title: string, content: string[] }[] = [
   {
-    title: "1NotPossible",
+    title: "Not Possible",
     content: [
       "1,2,3,4,5,6,7,8, ",
       " , , , , , , , , ",
@@ -30,7 +30,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "1Singleton",
+    title: "Singleton",
     content: [
       "1,2,3,4,5,6,7,8, ",
       "4, , , , , , , , ",
@@ -44,7 +44,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "2KreuzendeLinien1b1",
+    title: "Kreuzende Linien1 (b1)",
     content: [
       "1, , , , , , , , ",
       " , , ,1, , , , , ",
@@ -58,7 +58,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "2KreuzendeLinien2b1",
+    title: "Kreuzende Linien2 (b1)",
     content: [
       "1, , , , , , , , ",
       " , , , , , , , , ",
@@ -72,7 +72,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "2KreuzendeLinien3b1",
+    title: "Kreuzende Linien3 (b1)",
     content: [
       "1, , , , , ,2, , ",
       "2, , , , , , , , ",
@@ -86,7 +86,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "3ParalleleLinienb1",
+    title: "Parallele Linien (b1)",
     content: [
       "1, , , , , , , , ",
       " , , ,1, , , , , ",
@@ -100,7 +100,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade1col",
+    title: "Blockade1 (col)",
     content: [
       " , , , , , , , ,1",
       "2, ,4, , , , , , ",
@@ -114,7 +114,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade1row",
+    title: "Blockade1 (row)",
     content: [
       " ,2,3, , , , , ,1",
       " , , , , , , , , ",
@@ -128,7 +128,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade1s3",
+    title: "Blockade1 (3x3)",
     content: [
       " , , , , , , , , ",
       " , , ,1, , , , , ",
@@ -142,7 +142,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade2",
+    title: "Blockade2",
     content: [
       " ,8, , , , , , , ",
       " , , , , , , , , ",
@@ -156,7 +156,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade2neu",
+    title: "Blockade2 neu",
     content: [
       " , ,1,2,3,4,5,6,7",
       " , ,2, , , , , , ",
@@ -170,7 +170,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade2neu2",
+    title: "Blockade2 neu 2",
     content: [
       " , , ,1,2,3,4,5,6",
       " , , , , , , , , ",
@@ -184,7 +184,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade2neu2x",
+    title: "Blockade2 neu 2x",
     content: [
       " , , ,1,2,3,4,5,6",
       " , , , , , ,3,2,1",
@@ -198,7 +198,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade2neu3",
+    title: "Blockade2 neu3",
     content: [
       " , , , ,1, ,2, , ",
       " ,3, ,4, , , , , ",
@@ -212,7 +212,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade3neu",
+    title: "Blockade3 neu",
     content: [
       "1, , , , , ,4, , ",
       "2, ,5, , , , ,7, ",
@@ -226,7 +226,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade31",
+    title: "Blockade31",
     content: [
       " , , , ,2,3, , ,1",
       " ,4,5, , ,1, , , ",
@@ -240,7 +240,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "4Blockade32",
+    title: "Blockade32",
     content: [
       " , ,7,8, ,4,3, , ",
       " , , ,7, ,2, , , ",
@@ -254,7 +254,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "5XWingCol",
+    title: "XWing (Col)",
     content: [
       "9,8, , ,6,2,7,5,3",
       " ,6,5, , ,3, , , ",
@@ -268,7 +268,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "5XWingRow",
+    title: "XWing (Row)",
     content: [
       " ,4,1,7,2,9, ,3, ",
       "7,6,9, , ,3,4, ,2",
@@ -282,7 +282,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "6SwordfishRow1",
+    title: "Swordfish (Row1)",
     content: [
       "1,6, ,5,4,3, ,7, ",
       " ,7,8,6, ,1,4,3,5",
@@ -296,7 +296,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "6SwordfishRow2",
+    title: "Swordfish (Row2)",
     content: [
       "1, ,8,5, , ,2,3,4",
       "5, , ,3, ,2,1,7,8",
@@ -310,7 +310,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "7JellyfishCol",
+    title: "Jellyfish (Col)",
     content: [
       "2, ,4,1, ,3,5,8, ",
       " , , , ,2, ,3,4,1",
@@ -324,7 +324,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "7JellyfishRow",
+    title: "Jellyfish (Row)",
     content: [
       "2, , , , , , , ,3",
       " ,8, , ,3, , ,5, ",
@@ -338,7 +338,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "8XYWing",
+    title: "XYWing",
     content: [
       "8,4,5,2,7,1, , ,3",
       "9, , ,6,5, ,1,8, ",
@@ -352,7 +352,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "8XYWing1",
+    title: "XYWing 1",
     content: [
       "3, , ,4,5,6,7,8,2",
       "4,8,2, , , , , , ",
@@ -366,7 +366,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "8XYWing2",
+    title: "XYWing 2",
     content: [
       "9, ,6,1,2,8,5, , ",
       " , , ,5,6, ,8, , ",
@@ -380,7 +380,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "8XYWing3",
+    title: "XYWing 3",
     content: [
       "8, , ,3,6, ,9, , ",
       " , ,9, ,1, ,8,6,3",
@@ -394,7 +394,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "8XYWing4",
+    title: "XYWing 4",
     content: [
       "7,1,4, ,6, ,5,3,8",
       "8, , ,4,5,3, , ,7",
@@ -408,7 +408,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "9WWing1",
+    title: "WWing 1",
     content: [
       "9,2,5,1,3,4,6,8,7",
       "8, , ,6,5,9,4,3,2",
@@ -422,7 +422,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "9WWing2",
+    title: "WWing 2",
     content: [
       "6, , ,9,5, , ,7, ",
       " , ,9, ,2, , , , ",
@@ -436,7 +436,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "10XYZWing1",
+    title: "XYZWing 1",
     content: [
       "8,6,9,4,5,3,7,2,1",
       " , , ,9,2,1,5,6,8",
@@ -450,7 +450,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "10XYZWing2",
+    title: "XYZWing 2",
     content: [
       "6,7,3, ,8, ,2, ,9",
       "5,1,4, ,9,2, , ,3",
@@ -464,7 +464,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "11SueDeCoq1",
+    title: "SueDeCoq 1",
     content: [
       "1,4,8,3,2,7, , , ",
       "2,6,7,5,9,4,3,8,1",
@@ -478,7 +478,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "11SueDeCoq2",
+    title: "SueDeCoq 2",
     content: [
       " , , ,7,2,8,4,1, ",
       "1, ,2,9,3, ,8,7, ",
@@ -492,7 +492,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "12Skyscraper1",
+    title: "Skyscraper 1",
     content: [
       "6,9,7, , , , , ,2",
       " , ,1,9,7,2, ,6,3",
@@ -506,7 +506,7 @@ const demoSudokus: { title: string, content: string[] }[] = [
     ]
   },
   {
-    title: "12Skyscraper2",
+    title: "Skyscraper 2",
     content: [
       " , ,1, ,2,8,7,5,9",
       " ,8,7,9, ,5,1,3,2",
