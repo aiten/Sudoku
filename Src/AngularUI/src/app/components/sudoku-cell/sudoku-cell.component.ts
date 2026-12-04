@@ -5,6 +5,7 @@ import { SudokuSolveExplanation, SudokuSolveExplanationCell, SudokuSolveField } 
 // closing, so that the mouse can leave it for a moment
 export const TOOLTIP_OPEN_DELAY = 400;
 export const TOOLTIP_CLOSE_DELAY = 300;
+export const LONG_PRESS_DELAY = 500;
 
 @Component({
   selector: 'app-sudoku-cell',
@@ -140,11 +141,38 @@ export class SudokuCellComponent {
     }
     event.preventDefault();
     this.clearHoverTimer();
+    this.cancelLongPress();
     this.showExplanation.set(true);
     this.select(0);
   }
 
+  // touch devices (iPad) have no hover and no reliable context menu: a long press shows the explanation
+  private longPressTimer?: ReturnType<typeof setTimeout>;
+  private longPressed = false;
+
+  onPointerDown(event: PointerEvent) {
+    this.cancelLongPress();
+    this.longPressed = false;
+    if (event.pointerType === 'mouse' || this.explanations().length === 0) {
+      return;
+    }
+    this.longPressTimer = setTimeout(() => {
+      this.longPressed = true;
+      this.showExplanation.set(true);
+      this.select(0);
+    }, LONG_PRESS_DELAY);
+  }
+
+  cancelLongPress() {
+    clearTimeout(this.longPressTimer);
+  }
+
   onClick() {
+    this.cancelLongPress();
+    if (this.longPressed) {
+      this.longPressed = false;   // the release of a long press is not a click
+      return;
+    }
     this.closeExplanation();
     this.next.emit();
   }

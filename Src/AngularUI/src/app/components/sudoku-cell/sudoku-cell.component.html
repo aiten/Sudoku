@@ -1,4 +1,6 @@
-<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)">{{text()}}</button>
+<button [class]="cssClass()" (click)="onClick()" (contextmenu)="onContextMenu($event)"
+    (pointerdown)="onPointerDown($event)" (pointerup)="cancelLongPress()" (pointerleave)="cancelLongPress()"
+    (pointercancel)="cancelLongPress()">{{text()}}</button>
 
 @if (showExplanation()) {
 <div class="explanation" [class.align-right]="col() > 4" role="dialog" aria-label="Explanation"
