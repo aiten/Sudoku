@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { ServerInfoDto } from '../models/server-info-dto';
 import { SudokuSolveResult } from '../models/sudoku-solve-result';
 import { SudokuFinishResult } from '../models/sudoku-finish-result';
+import { SudokuRecognizeResult } from '../models/sudoku-recognize-result';
 
 @Injectable({
   providedIn: 'root'
@@ -49,6 +50,13 @@ export class SudokuService {
     return this.http.get<SudokuFinishResult>(`${this.apiUrl}/sudoku/finish`, {
       params: this.sudokuParams(sudoku)
     });
+  }
+
+  // reads the sudoku from a photo
+  recognize(image: Blob) {
+    const form = new FormData();
+    form.append('image', image, 'sudoku.jpg');
+    return this.http.post<SudokuRecognizeResult>(`${this.apiUrl}/sudoku/recognize`, form);
   }
 
   getSudokuSudokuSolutionCount(sudoku: string[]) {

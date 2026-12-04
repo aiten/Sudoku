@@ -1,10 +1,21 @@
 <div class="toolbar">
     <button class="btn btn-outline-primary" (click)="newSudoku()">New</button>
     <button class="btn btn-outline-primary" (click)="finish()" [disabled]="finishing()">Solve</button>
+    <app-camera-button [disabled]="recognizing()" (photo)="recognize($event)" />
+    @if (recognizing()) {
+    <span role="status">Reading photo ...</span>
+    }
+    @if (recognizeError()) {
+    <span class="text-danger" role="alert">{{recognizeError()}}</span>
+    }
     @if (finishError()) {
     <span class="text-danger" role="alert">{{finishError()}}</span>
     }
 </div>
+
+@if (checkCells().length) {
+<div class="alert alert-warning check-cells" role="status">Please check these cells: {{checkCells().join(', ')}}</div>
+}
 
 <app-sudoku-board [(sudoku)]="sudoku"></app-sudoku-board>
 

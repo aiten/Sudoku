@@ -5,6 +5,10 @@
     align-items: center;
 }
 
+.check-cells {
+    margin: 0.5rem 0 0;
+}
+
 .solution-count {
     margin-top: 0.5rem;
     font-weight: bold;

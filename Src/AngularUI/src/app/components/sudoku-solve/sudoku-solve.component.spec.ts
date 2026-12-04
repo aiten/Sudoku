@@ -29,6 +29,45 @@ describe('SudokuSolveComponent', () => {
     httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(1);
   });
 
+  function takePhoto() {
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
+    httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(1);
+    component.recognize(new Blob(['x']));
+    return httpMock.expectOne('/api/sudoku/recognize');
+  }
+
+  it('should set the recognized sudoku and name the cells to check', () => {
+    const request = takePhoto();
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body.get('image')).toBeTruthy();
+
+    // 5 twice in the first row: both are removed
+    const lines = ['5,3,,,5,,,,', ...Array(8).fill(',,,,,,,,')];
+    request.flush({ sudoku: lines, uncertain: [{ row: 1, col: 2 }], isValid: false });
+    fixture.detectChanges();
+
+    expect(component.sudoku()[0]).toBe(',3,,,,,,,');
+    expect(component.checkCells()).toEqual(['A1', 'E1', 'C2']);
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
+    httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(1);
+  });
+
+  it('should keep the sudoku if the photo contains none', () => {
+    const previous = component.sudoku();
+    takePhoto().flush('', { status: 422, statusText: 'Unprocessable Entity' });
+
+    expect(component.sudoku()).toBe(previous);
+    expect(component.recognizeError()).toBe('No sudoku found in the photo.');
+  });
+
+  it('should keep the sudoku if no digit could be read', () => {
+    const previous = component.sudoku();
+    takePhoto().flush({ sudoku: Array(9).fill(',,,,,,,,'), uncertain: [], isValid: true });
+
+    expect(component.sudoku()).toBe(previous);
+    expect(component.recognizeError()).toContain('No digits');
+  });
+
   it('should assign an empty sudoku on new and reload the board', () => {
     httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
     httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(1);

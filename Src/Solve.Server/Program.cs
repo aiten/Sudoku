@@ -16,15 +16,19 @@
 
 using System.Reflection;
 
+using Microsoft.AspNetCore.Http.HttpResults;
+
 using Scalar.AspNetCore;
 
 using Sudoku.Solve;
 using Sudoku.Solve.Server.Models;
+using Sudoku.Solve.Server.Recognition;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddCors();
+builder.Services.AddSingleton<SudokuRecognizer>();
 
 var app = builder.Build();
 
@@ -121,6 +125,33 @@ app.MapGet("/api/sudoku/finish", (string[] sudoku) =>
     })
     .WithTags(SudokuTag);
 
+const long MaxImageBytes = 10 * 1024 * 1024;
+
+app.MapPost("/api/sudoku/recognize", async Task<Results<Ok<SudokuRecognizeResult>, ProblemHttpResult>> (IFormFile image, SudokuRecognizer recognizer, CancellationToken cancellationToken) =>
+    {
+        if (image.Length > MaxImageBytes)
+        {
+            return TypedResults.Problem("The image is too large.", statusCode: StatusCodes.Status413PayloadTooLarge);
+        }
+
+        using var buffer = new MemoryStream();
+        await image.CopyToAsync(buffer, cancellationToken);
+
+        try
+        {
+            var result = recognizer.Recognize(buffer.ToArray());
+
+            return result is null
+                ? TypedResults.Problem("No sudoku found in the image.", statusCode: StatusCodes.Status422UnprocessableEntity)
+                : TypedResults.Ok(result);
+        }
+        catch (ArgumentException e)
+        {
+            return TypedResults.Problem(e.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
+    })
+    .DisableAntiforgery() // anonymous API without cookies
+    .WithTags(SudokuTag);
 
 static Info Info()
 {
