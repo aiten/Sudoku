@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ServerInfoDto } from '../models/server-info-dto';
 import { SudokuSolveResult } from '../models/sudoku-solve-result';
+import { SudokuFinishResult } from '../models/sudoku-finish-result';
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +34,13 @@ export class SudokuService {
   getNext(sudoku: string[], row: number, col: number) {
     return this.http.get<string[]>(`${this.apiUrl}/sudoku/next`, {
       params: this.sudokuParams(sudoku).set('row', row).set('col', col)
+    });
+  }
+
+  // solves the whole sudoku; fails if it cannot be solved
+  finish(sudoku: string[]) {
+    return this.http.get<SudokuFinishResult>(`${this.apiUrl}/sudoku/finish`, {
+      params: this.sudokuParams(sudoku)
     });
   }
 

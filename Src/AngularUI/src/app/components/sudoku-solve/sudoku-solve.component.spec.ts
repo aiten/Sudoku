@@ -47,6 +47,60 @@ describe('SudokuSolveComponent', () => {
     countReq.flush(0);
   });
 
+  const flushReload = () => {
+    httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
+    httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(1);
+  };
+
+  const solveButton = () =>
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.toolbar button')[1];
+
+  it('should assign the solved sudoku on solve', () => {
+    flushReload();
+    const requested = component.sudoku();
+
+    solveButton().click();
+    fixture.detectChanges();
+    expect(solveButton().disabled).toBe(true);
+
+    const req = httpMock.expectOne(r => r.url === '/api/sudoku/finish');
+    expect(req.request.params.getAll('sudoku')).toEqual(requested);
+    const solved = Array(9).fill('1,2,3,4,5,6,7,8,9');
+    req.flush({ sudoku: solved, info: [] });
+    fixture.detectChanges();
+
+    expect(component.sudoku()).toEqual(solved);
+    expect(solveButton().disabled).toBe(false);
+    flushReload();
+  });
+
+  it('should show an error if the sudoku cannot be solved', () => {
+    flushReload();
+
+    solveButton().click();
+    httpMock
+      .expectOne(r => r.url === '/api/sudoku/finish')
+      .flush('fail', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role=alert]')?.textContent)
+      .toContain('Cannot solve sudoku.');
+  });
+
+  it('should ignore the solution if the sudoku has changed meanwhile', () => {
+    flushReload();
+
+    solveButton().click();
+    const req = httpMock.expectOne(r => r.url === '/api/sudoku/finish');
+    component.newSudoku();
+    fixture.detectChanges();
+    req.flush({ sudoku: Array(9).fill('1,2,3,4,5,6,7,8,9'), info: [] });
+    fixture.detectChanges();
+
+    expect(component.sudoku()).toEqual(Array(9).fill(' , , , , , , , , '));
+    flushReload();
+  });
+
   it('should display the solution count', async () => {
     httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
     httpMock.expectOne(r => r.url === '/api/sudoku/solutioncount').flush(42);

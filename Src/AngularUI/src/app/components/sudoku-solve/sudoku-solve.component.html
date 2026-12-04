@@ -1,5 +1,9 @@
 <div class="toolbar">
     <button class="btn btn-outline-primary" (click)="newSudoku()">New</button>
+    <button class="btn btn-outline-primary" (click)="finish()" [disabled]="finishing()">Solve</button>
+    @if (finishError()) {
+    <span class="text-danger" role="alert">{{finishError()}}</span>
+    }
 </div>
 
 <app-sudoku-board [(sudoku)]="sudoku"></app-sudoku-board>

@@ -1,5 +1,5 @@
 
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal }from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SudokuBoardComponent } from '../sudoku-board/sudoku-board.component';
 import { SudokuService } from '../../services/sudoku.service';
@@ -39,6 +39,37 @@ export class SudokuSolveComponent {
     }
     return this.solutionCountResource.hasValue() ? `${this.solutionCountResource.value()}` : '';
   });
+
+  finishing = signal(false);
+
+  // cleared automatically when the sudoku changes
+  finishError = linkedSignal({
+    source: this.sudoku,
+    computation: () => ''
+  });
+
+  // let the server solve the sudoku
+  finish() {
+    const requested = this.sudoku();
+    this.finishing.set(true);
+    this.finishError.set('');
+
+    // the answer is outdated if the sudoku has been changed in the meantime
+    this.sudokuService.finish(requested).subscribe({
+      next: result => {
+        this.finishing.set(false);
+        if (this.sudoku() === requested) {
+          this.sudoku.set(result.sudoku);
+        }
+      },
+      error: () => {
+        this.finishing.set(false);
+        if (this.sudoku() === requested) {
+          this.finishError.set('Cannot solve sudoku.');
+        }
+      }
+    });
+  }
 
   // assign a new (empty) sudoku: board and solution count reload automatically
   newSudoku() {
