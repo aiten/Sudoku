@@ -19,4 +19,7 @@
 
 <app-sudoku-board [(sudoku)]="sudoku"></app-sudoku-board>
 
-<div class="solution-count">Solution Count: {{solutionCount()}}</div>
+<div class="counts">
+    <span class="solution-count">Solution Count: {{solutionCount()}}</span>
+    <span class="filled-count">Filled: {{filledCount()}} / 81</span>
+</div>

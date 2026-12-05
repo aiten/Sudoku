@@ -151,6 +151,21 @@ describe('SudokuSolveComponent', () => {
       .toContain('Solution Count: 42');
   });
 
+  it('should display the count of filled digits', () => {
+    flushReload();
+    const filled = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('.counts .filled-count')?.textContent;
+
+    expect(component.filledCount()).toBe(42);
+    expect(filled()).toContain('Filled: 42 / 81');
+
+    component.newSudoku();
+    fixture.detectChanges();
+
+    expect(filled()).toContain('Filled: 0 / 81');
+    flushReload();
+  });
+
   it('should display ? if the solution count fails', async () => {
     httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
     httpMock

@@ -43,6 +43,13 @@ export class SudokuSolveComponent {
     return this.solutionCountResource.hasValue() ? `${this.solutionCountResource.value()}` : '';
   });
 
+  // number of cells which already contain a digit
+  filledCount = computed(() =>
+    this.sudoku()
+      .flatMap(line => line.split(','))
+      .filter(value => value.trim() !== '')
+      .length);
+
   finishing = signal(false);
 
   // cleared automatically when the sudoku changes
