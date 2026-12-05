@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { SudokuBoardComponent } from '../sudoku-board/sudoku-board.component';
 import { CameraButtonComponent } from '../camera-button/camera-button.component';
 import { SudokuService } from '../../services/sudoku.service';
+import { SudokuStateService } from '../../services/sudoku-state.service';
 import { prepareRecognized } from '../../models/recognized-sudoku';
 
 @Component({
@@ -17,18 +18,10 @@ export class SudokuSolveComponent {
 
   private sudokuService = inject(SudokuService);
 
-  sudoku = signal<string[]>(
-  [
-    "1, ,8,5, , ,2,3,4",
-    "5, , ,3, ,2,1,7,8",
-    " , , ,8, , ,5,6,9",
-    "8, , ,6, ,5,7,9,3",
-    " , ,5,9, , ,4,8,1",
-    "3, , , , ,8,6,5,2",
-    "9,8, ,2, ,6,3,1, ",
-    " , , , , , ,8, , ",
-    " , , ,7,8, ,9, , ",
-  ]);
+  private state = inject(SudokuStateService);
+
+  // shared with the service, so it survives leaving this view
+  sudoku = this.state.sudoku;
 
   // reloads automatically whenever sudoku() changes (also when changed by the board)
   private solutionCountResource = rxResource({
@@ -84,7 +77,7 @@ export class SudokuSolveComponent {
   recognizing = signal(false);
   // stays visible while the user corrects the cells
   recognizeError = signal('');
-  checkCells = signal<string[]>([]);
+  checkCells = this.state.checkCells;
 
   // let the server read the sudoku from a photo
   recognize(photo: Blob) {

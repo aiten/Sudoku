@@ -166,6 +166,20 @@ describe('SudokuSolveComponent', () => {
     flushReload();
   });
 
+  it('should remember the sudoku if the view is left and opened again', () => {
+    flushReload();
+    component.newSudoku();
+    fixture.detectChanges();
+    flushReload();
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(SudokuSolveComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.sudoku()).toEqual(Array(9).fill(' , , , , , , , , '));
+    flushReload();
+  });
+
   it('should display ? if the solution count fails', async () => {
     httpMock.expectOne(r => r.url === '/api/sudoku').flush({ field: [] });
     httpMock
