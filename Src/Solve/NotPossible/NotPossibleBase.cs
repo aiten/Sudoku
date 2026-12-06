@@ -26,9 +26,9 @@ public abstract class NotPossibleBase
     public abstract    string SerializeTo();
     protected abstract void   SerializeFrom(string[] serialized);
 
-    public virtual IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int row, int col)
+    public virtual IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int row, int col)
     {
-        return new List<(int Row, int Col, int Level)>();
+        return new List<(int Row, int Col, NotPossibleLevel Level)>();
     }
 
     public static NotPossibleBase? Create(string serialized)

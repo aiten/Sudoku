@@ -38,15 +38,15 @@ public class NotPossibleBlockade2 : NotPossibleBase
         BecauseIdx  = serialized[4].FromRowList();
     }
 
-    public override IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int myRow, int myCol)
+    public override IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int myRow, int myCol)
     {
-        var expl = new List<(int Row, int Col, int Level)>();
+        var expl = new List<(int Row, int Col, NotPossibleLevel Level)>();
         var pos  = (myRow, myCol).ConvertFrom(Orientation);
 
         foreach (var col in BecauseIdx)
         {
             var rowCol = (pos.Row, col).ConvertTo(Orientation);
-            expl.Add((rowCol.Row, rowCol.Col, 3));
+            expl.Add((rowCol.Row, rowCol.Col, NotPossibleLevel.Level3));
         }
 
         return expl;

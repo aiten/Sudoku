@@ -1,0 +1,166 @@
+/* the cell fills its grid area in the board; thin lines between cells */
+:host {
+    display: block;
+    position: relative;   /* anchor for marker and explanation popup */
+    height: 100%;
+    border-right: 1px solid rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+/* thick lines around the board and the 3x3 boxes (classes set by host binding) */
+:host(.box-left) {
+    border-left: 2px solid black;
+}
+
+:host(.box-top) {
+    border-top: 2px solid black;
+}
+
+:host(.box-right) {
+    border-right: 2px solid black;
+}
+
+:host(.box-bottom) {
+    border-bottom: 2px solid black;
+}
+
+.mycell {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    text-align: center;
+    color: black;
+    cursor: pointer;
+}
+
+.mycell:hover {
+    filter: brightness(0.9);
+}
+
+/* the cell which receives the number keys */
+.mycell:focus {
+    outline: 3px solid dodgerblue;
+    outline-offset: -3px;
+}
+
+/* cell has a number */
+.haveNo {
+    background-color: green;
+    color: white;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* empty cell with exactly one possible number */
+.isOnlyOne {
+    background-color: white;
+    font-size: 70%;
+}
+
+/* empty cell with several possible numbers */
+.isEmpty {
+    background-color: lightgrey;
+    font-size: 70%;
+}
+
+/* small triangle in the top right corner: there is an explanation */
+:host(.has-explanation)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-top: 0.6rem solid darkorange;
+    border-left: 0.6rem solid transparent;
+    pointer-events: none;
+}
+
+/* popup below the cell; opens to the left for the right half of the board */
+.explanation {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    width: max-content;
+    max-width: min(22rem, 80vw);
+    padding: 0.5rem 0.75rem;
+    background-color: white;
+    border: 1px solid black;
+    border-radius: 0.25rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+.explanation.align-right {
+    left: auto;
+    right: 0;
+}
+
+.explanation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: bold;
+    cursor: move;
+    touch-action: none;   /* dragging must not scroll the page */
+}
+
+.explanation ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.explanation-item {
+    width: 100%;
+    padding: 0 0.25rem;
+    border: none;
+    border-radius: 0.2rem;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.explanation-item:hover {
+    background-color: #f1edf9;
+}
+
+/* mark the highlighted explanation */
+.explanation-item.selected {
+    background-color: #e2d9f3;
+}
+
+/* the cell which is explained */
+:host(.explaining) .mycell {
+    box-shadow: inset 0 0 0 3px darkorange;
+}
+
+/* cells which caused the exclusion; levels as returned by the server */
+:host([data-highlight]) .mycell {
+    color: black;
+}
+
+/* other cells of the involved lines */
+:host([data-highlight='2']) .mycell {
+    background-color: paleturquoise;
+}
+
+/* cells causing the exclusion */
+:host([data-highlight='3']) .mycell {
+    background-color: mediumpurple;
+}
+
+/* pincers of a wing, pair of a W-Wing */
+:host([data-highlight='4']) .mycell {
+    background-color: violet;
+}
+
+/* cells where the number is excluded as well */
+:host([data-highlight='5']) .mycell {
+    background-color: khaki;
+}

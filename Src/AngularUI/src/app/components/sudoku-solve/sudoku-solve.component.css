@@ -1,0 +1,17 @@
+.toolbar {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.check-cells {
+    margin: 0.5rem 0 0;
+}
+
+.counts {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    font-weight: bold;
+}

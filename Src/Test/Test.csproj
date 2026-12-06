@@ -4,6 +4,9 @@
 		<ExtrasEnableWpfProjectSetup>true</ExtrasEnableWpfProjectSetup>
 	</PropertyGroup>
 	<ItemGroup>
+	  <Content Include="TestSamples\Images\*.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
 	  <Content Include="TestSamples\*.sud">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </Content>
@@ -20,5 +23,6 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Solve\Solve.csproj" />
+	  <ProjectReference Include="..\Solve.Server\Solve.Server.csproj" />
 	</ItemGroup>
 </Project>

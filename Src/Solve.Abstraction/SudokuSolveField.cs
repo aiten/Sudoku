@@ -28,4 +28,26 @@ public class SudokuSolveField
     public IEnumerable<int>? AllPossible { get; set; }
     public IEnumerable<int>? Possible    { get; set; }
     public IEnumerable<string>? NotPossibleExplanation { get; set; }
+
+    /// <summary>
+    /// Same explanations as <see cref="NotPossibleExplanation"/>, including the cells which caused the exclusion.
+    /// </summary>
+    public IEnumerable<SudokuSolveExplanation>? NotPossibleDetails { get; set; }
+}
+
+public class SudokuSolveExplanation
+{
+    public string                                  Text  { get; set; } = default!;
+    public IEnumerable<SudokuSolveExplanationCell> Cells { get; set; } = default!;
+}
+
+public class SudokuSolveExplanationCell
+{
+    public int Row { get; set; }
+    public int Col { get; set; }
+
+    /// <summary>
+    /// Role of the cell in the explanation, see NotPossibleBase.Explain.
+    /// </summary>
+    public int Level { get; set; }
 }

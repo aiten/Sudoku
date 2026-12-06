@@ -1,0 +1,15 @@
+<div class="board">
+    <!-- header: empty corner + column names -->
+    <div class="corner"></div>
+    @for (ch of ['A','B','C','D','E','F','G','H','I']; track ch) {
+    <div class="colhead">{{ch}}</div>
+    }
+
+    <!-- rows: row number + 9 cells -->
+    @for (row of [0,1,2,3,4,5,6,7,8]; track row) {
+    <div class="rowhead">{{row + 1}}</div>
+    @for (col of [0,1,2,3,4,5,6,7,8]; track col) {
+    <app-sudoku-cell [row]="row" [col]="col" [field]="getSolveResultField(row,col)" [highlight]="getHighlight(row,col)" (next)="onNext(row,col)" (set)="onSet(row,col,$event)" />
+    }
+    }
+</div>

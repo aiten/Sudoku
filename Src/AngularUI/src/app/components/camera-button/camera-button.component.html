@@ -1,0 +1,20 @@
+<button type="button" class="btn btn-outline-primary camera" (click)="open()" [disabled]="disabled()">Camera</button>
+
+<input #fileInput type="file" accept="image/*" capture="environment" hidden (change)="onFileSelected($event)">
+
+@if (previewOpen()) {
+<div class="overlay" role="dialog" aria-modal="true" aria-label="Take a photo of the sudoku" (keydown.escape)="close()">
+    <div class="preview">
+        @if (cameraError()) {
+        <div class="text-danger" role="alert">{{cameraError()}}</div>
+        } @else {
+        <video #video autoplay playsinline [muted]="true" (loadedmetadata)="videoReady.set(true)"></video>
+        }
+        <div class="buttons">
+            <button type="button" class="btn btn-primary take" (click)="takePhoto()" [disabled]="!videoReady() || !!cameraError()">Take photo</button>
+            <button type="button" class="btn btn-outline-primary file" (click)="chooseFile()">Choose file</button>
+            <button type="button" class="btn btn-outline-secondary cancel" (click)="close()">Cancel</button>
+        </div>
+    </div>
+</div>
+}

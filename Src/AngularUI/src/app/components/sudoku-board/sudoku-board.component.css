@@ -1,0 +1,18 @@
+/* 10 columns: row number + 9 cells; first row: column names */
+.board {
+    display: grid;
+    grid-template-columns: 2rem repeat(9, minmax(3rem, 1fr));
+    grid-template-rows: 1.5rem;
+    grid-auto-rows: minmax(3.5rem, auto);
+    margin-top: 1rem;
+}
+
+.colhead,
+.rowhead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #6c757d;
+}
+

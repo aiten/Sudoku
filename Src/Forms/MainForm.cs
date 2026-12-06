@@ -25,6 +25,7 @@ using System.Threading;
 using System.Media;
 
 using Sudoku.Solve;
+using Sudoku.Solve.NotPossible;
 using Sudoku.Solve.Serialization;
 
 public partial class MainForm : Form
@@ -377,12 +378,12 @@ public partial class MainForm : Form
                     var def2 = _sudoku.GetDef(explain.Row, explain.Col);
                     _buttons[explain.Row, explain.Col].BackColor = explain.Level switch
                     {
-                        0 => Color.DeepPink,
-                        1 => Color.Cyan,
-                        2 => Color.DarkCyan,
-                        3 => Color.BlueViolet,
-                        4 => Color.Violet,
-                        5 => Color.Beige,
+                        NotPossibleLevel.Level0 => Color.DeepPink,
+                        NotPossibleLevel.Level1 => Color.Cyan,
+                        NotPossibleLevel.Level2 => Color.DarkCyan,
+                        NotPossibleLevel.Level3 => Color.BlueViolet,
+                        NotPossibleLevel.Level4 => Color.Violet,
+                        NotPossibleLevel.Level5 => Color.Beige,
                         _ => Color.Aquamarine
                     };
                 }

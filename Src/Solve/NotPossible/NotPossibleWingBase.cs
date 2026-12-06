@@ -36,19 +36,19 @@ public abstract class NotPossibleWingBase : NotPossibleBase
         Pincer2 = serialized[4].FromCellString();
     }
 
-    public override IEnumerable<(int Row, int Col, int Level)> Explain(Sudoku sudoku, int myRow, int myCol)
+    public override IEnumerable<(int Row, int Col, NotPossibleLevel Level)> Explain(Sudoku sudoku, int myRow, int myCol)
     {
-        var expl = new List<(int Row, int Col, int Level)>();
+        var expl = new List<(int Row, int Col, NotPossibleLevel Level)>();
 
-        expl.Add((Pivot.Row, Pivot.Col, 3));
-        expl.Add((Pincer1.Row, Pincer1.Col, 4));
-        expl.Add((Pincer2.Row, Pincer2.Col, 4));
+        expl.Add((Pivot.Row, Pivot.Col, NotPossibleLevel.Level3));
+        expl.Add((Pincer1.Row, Pincer1.Col, NotPossibleLevel.Level4));
+        expl.Add((Pincer2.Row, Pincer2.Col, NotPossibleLevel.Level4));
 
         var intersect = IntersectExplain(sudoku, myRow, myCol);
 
         foreach (var field in intersect)
         {
-            expl.Add((field.Row, field.Col, 5));
+            expl.Add((field.Row, field.Col, NotPossibleLevel.Level5));
         }
 
         return expl;

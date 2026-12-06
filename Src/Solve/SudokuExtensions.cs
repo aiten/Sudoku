@@ -19,6 +19,7 @@ namespace Sudoku.Solve;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 
 using Abstraction;
 
@@ -110,6 +111,26 @@ public static class SudokuExtensions
         return info;
     }
 
+    private static List<SudokuSolveExplanation> NotPossibleDetails(this Solve.Sudoku s, int row, int col)
+    {
+        var field = s.GetDef(row, col);
+
+        if (field.HasNo)
+        {
+            return new List<SudokuSolveExplanation>();
+        }
+
+        return field.GetNotPossible()
+            .Select(notPossible => new SudokuSolveExplanation
+            {
+                Text  = notPossible.ToString()!,
+                Cells = notPossible.Explain(s, row, col)
+                    .Select(cell => new SudokuSolveExplanationCell { Row = cell.Row, Col = cell.Col, Level = (int) cell.Level })
+                    .ToList()
+            })
+            .ToList();
+    }
+
     public static SudokuSolveResult GetSolveInfo(this Solve.Sudoku s)
     {
         s.UpdatePossible();
@@ -134,7 +155,8 @@ public static class SudokuExtensions
                     No          = field.IsEmpty ? null : field.No,
                     AllPossible = field.GetPossibleMainRuleNos(),
                     Possible    = field.GetPossibleNos(),
-                    NotPossibleExplanation = field.NotPossibleExplanation()
+                    NotPossibleExplanation = field.NotPossibleExplanation(),
+                    NotPossibleDetails     = s.NotPossibleDetails(row, col)
                 });
             }
         }
