@@ -4,7 +4,7 @@
 		<Authors>Herbert Aitenbichler</Authors>
 		<Company>Herbert Aitenbichler</Company>
 		<Copyright>Herbert Aitenbichler</Copyright>
-		<VersionPrefix>2.2.0</VersionPrefix>
+		<VersionPrefix>2.3.0</VersionPrefix>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 	</PropertyGroup>
 
@@ -12,10 +12,10 @@
 
 		<SolutionNamespace>Sudoku</SolutionNamespace>
 
-		<TargetFrameworkForProject>net10.0</TargetFrameworkForProject>
-		<TargetFrameworkForApp>net10.0</TargetFrameworkForApp>
-		<TargetFrameworkForUnitTest>net10.0</TargetFrameworkForUnitTest>
-		<TargetFrameworkForWpf>net10.0-windows</TargetFrameworkForWpf>
+		<TargetFrameworkForProject>net11.0</TargetFrameworkForProject>
+		<TargetFrameworkForApp>net11.0</TargetFrameworkForApp>
+		<TargetFrameworkForUnitTest>net11.0</TargetFrameworkForUnitTest>
+		<TargetFrameworkForWpf>net11.0-windows</TargetFrameworkForWpf>
 
 	</PropertyGroup>
 
